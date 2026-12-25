@@ -127,12 +127,12 @@ stage('Trivy Security Scan') {
             echo "Total vulnerabilities: $VULN_COUNT"
             echo "Total secrets: $SECRET_COUNT"
 
-            if [ "$VULN_COUNT" -gt 100 ] && [ "$SECRET_COUNT" -gt 5 ]; then
-                echo "ERROR: Security thresholds exceeded!"
-                echo "Blocking Docker push and deployment."
-                exit 1
+            if [ "$VULN_COUNT" -ge 100 ] || [ "$SECRET_COUNT" -ge 5 ]; then
+            echo "ERROR: Security thresholds exceeded!"
+            echo "Blocking Docker push and deployment."
+            exit 1
             else
-                echo "Security thresholds passed."
+            echo "Security checks passed."
             fi
         '''
     }
