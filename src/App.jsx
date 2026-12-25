@@ -415,7 +415,7 @@ export default function App() {
                     <tr>
                       <th>Time</th>
                       <th>Plant</th>
-                      <th>Amount</th>
+                      <th>amount</th>
                       <th>Notes</th>
                     </tr>
                   </thead>
