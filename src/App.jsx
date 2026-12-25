@@ -439,7 +439,7 @@ export default function App() {
       {showModal && (
         <div className="modal-backdrop" onClick={() => setShowModal(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Add New Plant</h2>
+            <h2>Add New plant</h2>
             <form onSubmit={handleCreatePlant} className="form-grid">
               <label>
                 Plant Name *
