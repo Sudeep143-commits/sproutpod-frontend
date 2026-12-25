@@ -95,6 +95,27 @@ pipeline {
             }
         }
 
+        
+stage('Trivy Image Scan') {
+    when {
+        expression {
+            env.BUILD_FRONTEND == 'true'
+        }
+    }
+
+    steps {
+        sh '''
+            echo "Starting Trivy vulnerability scan..."
+
+            trivy image \
+                --severity HIGH,CRITICAL \
+                --exit-code 1 \
+                sudeepachar/sproutpod-frontend:build-${BUILD_NUMBER}
+        '''
+          }
+     }
+
+
         stage('Docker Push') {
             when {
                 expression {
