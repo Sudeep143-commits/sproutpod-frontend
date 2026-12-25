@@ -70,6 +70,53 @@ pipeline {
             }
         }
 
+        
+stage('SonarQube Analysis') {
+    when {
+        expression {
+            env.BUILD_FRONTEND == 'true'
+        }
+    }
+
+    steps {
+        script {
+            def scannerHome = tool 'SonarScanner'
+
+            withSonarQubeEnv('SonarQube') {
+                sh """
+                    ${scannerHome}/bin/sonar-scanner \
+                      -Dsonar.projectKey=sproutpod-frontend \
+                      -Dsonar.projectName='SproutPod Frontend' \
+                      -Dsonar.sources=src \
+                      -Dsonar.exclusions='**/node_modules/**,**/dist/**'
+                """
+            }
+        }
+    }
+}
+
+        
+stage('SonarQube Quality Gate') {
+    when {
+        expression {
+            env.BUILD_FRONTEND == 'true'
+        }
+    }
+
+    steps {
+        timeout(time: 5, unit: 'MINUTES') {
+            script {
+                def qualityGate = waitForQualityGate(
+                    abortPipeline: true
+                )
+
+                echo "SonarQube Quality Gate: ${qualityGate.status}"
+            }
+        }
+    }
+}
+
+
         stage('Build Frontend') {
             when {
                 expression {
