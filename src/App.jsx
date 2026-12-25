@@ -510,7 +510,7 @@ export default function App() {
                   className="btn btn-secondary"
                   onClick={() => setShowModal(false)}
                 >
-                  cancel
+                  Cancel
                 </button>
                 <button
                   type="submit"
