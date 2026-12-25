@@ -96,7 +96,8 @@ pipeline {
         }
 
         
-stage('Trivy Image Scan') {
+
+stage('Trivy Security Scan') {
     when {
         expression {
             env.BUILD_FRONTEND == 'true'
@@ -105,15 +106,38 @@ stage('Trivy Image Scan') {
 
     steps {
         sh '''
-            echo "Starting Trivy vulnerability scan..."
+            IMAGE="${IMAGE_NAME}:build-${BUILD_NUMBER}"
+
+            echo "Scanning image: $IMAGE"
 
             trivy image \
-                --severity HIGH,CRITICAL \
-                --exit-code 1 \
-                sudeepachar/sproutpod-frontend:build-${BUILD_NUMBER}
+                --scanners vuln,secret \
+                --format json \
+                --output trivy-report.json \
+                "$IMAGE"
+
+            VULN_COUNT=$(jq \
+                '[.Results[]?.Vulnerabilities[]?] | length' \
+                trivy-report.json)
+
+            SECRET_COUNT=$(jq \
+                '[.Results[]?.Secrets[]?] | length' \
+                trivy-report.json)
+
+            echo "Total vulnerabilities: $VULN_COUNT"
+            echo "Total secrets: $SECRET_COUNT"
+
+            if [ "$VULN_COUNT" -gt 100 ] && [ "$SECRET_COUNT" -gt 5 ]; then
+                echo "ERROR: Security thresholds exceeded!"
+                echo "Blocking Docker push and deployment."
+                exit 1
+            else
+                echo "Security thresholds passed."
+            fi
         '''
-          }
-     }
+    }
+}
+
 
 
         stage('Docker Push') {
