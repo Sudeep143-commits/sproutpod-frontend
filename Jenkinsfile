@@ -85,7 +85,7 @@ stage('SonarQube Analysis') {
             withSonarQubeEnv('SonarQube') {
                 sh """
                     ${scannerHome}/bin/sonar-scanner \
-                      -Dsonar.projectKey=sproutpod-frontend \
+                      -Dsonar.projectKey=SproutPod-Frontend \
                       -Dsonar.projectName='SproutPod Frontend' \
                       -Dsonar.sources=src \
                       -Dsonar.exclusions='**/node_modules/**,**/dist/**'
