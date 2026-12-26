@@ -216,28 +216,28 @@ fi
             }
         }
 
-        
-stage('Manual Approval') {
-    when {
-        expression { env.BUILD_FRONTEND == 'true' }
-    }
-
+       stage('Deployment Approval') {
     steps {
-        timeout(time: 30, unit: 'MINUTES') {
-            input(
-                message: """
-A new frontend image is ready for deployment.
+        script {
+            timeout(time: 10, unit: 'MINUTES') {
+                input(
+                    id: 'DeploymentApproval',
+                    message: '''
+                    SPRouTPOD DEPLOYMENT
 
-Image: ${IMAGE_NAME}:build-${BUILD_NUMBER}
+                    Docker Build: SUCCESS
+                    Trivy Scan: COMPLETED
 
-Do you approve deploying this image
-to the plant-watering Kubernetes namespace?
-""",
-                ok: 'Approve Deployment'
-            )
+                    Do you want to deploy to Kubernetes?
+                    ''',
+                    ok: 'Approve Deployment',
+                    submitter: 'admin'
+                )
+            }
         }
     }
-}
+} 
+ 
 
 
         stage('Deploy Frontend') {
