@@ -216,6 +216,30 @@ stage('Trivy Security Scan') {
             }
         }
 
+        
+stage('Manual Approval') {
+    when {
+        expression { env.BUILD_FRONTEND == 'true' }
+    }
+
+    steps {
+        timeout(time: 30, unit: 'MINUTES') {
+            input(
+                message: """
+A new frontend image is ready for deployment.
+
+Image: ${IMAGE_NAME}:build-${BUILD_NUMBER}
+
+Do you approve deploying this image
+to the plant-watering Kubernetes namespace?
+""",
+                ok: 'Approve Deployment'
+            )
+        }
+    }
+}
+
+
         stage('Deploy Frontend') {
             when {
                 expression {
