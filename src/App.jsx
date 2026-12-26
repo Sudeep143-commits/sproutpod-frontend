@@ -313,7 +313,7 @@ export default function App() {
                         onClick={() => handleDelete(plant.id)}
                         disabled={busyKey === `del-${plant.id}`}
                       >
-                        Remove
+                        remove
                       </button>
                     </div>
                   </article>
